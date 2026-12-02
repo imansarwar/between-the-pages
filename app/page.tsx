@@ -1,69 +1,169 @@
-import Image from "next/image";
+
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+
+type Story = {
+  id: string;
+  title: string;
+  slug: string;
+  synopsis: string | null;
+  cover_image_url: string | null;
+};
 
 export default function Home() {
+  const [stories, setStories] = useState<Story[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadStories() {
+      const { data, error } = await supabase
+        .from("stories")
+        .select("id, title, slug, synopsis, cover_image_url")
+        .eq("status", "published")
+        .limit(3);
+
+      if (!error && data) {
+        setStories(data);
+      }
+
+      setLoading(false);
+    }
+
+    loadStories();
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="home">
+      <section className="hero" id="home">
+        <div className="hero-content">
+          <p className="eyebrow">A LITTLE CORNER OF THE WORLD</p>
+
+          <h1>
+            Every story
+            <br />
+            deserves a <em>home.</em>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <p className="hero-description">
+            A quiet place for stories, imagination and the beautiful
+            worlds we discover between the pages.
+          </p>
+
+          <Link href="/explore" className="primary-button">
+            Discover stories <span>→</span>
+          </Link>
+
+          <p className="hero-note">
+            Read slowly. Feel deeply. Stay awhile.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        
+        <div className="hero-art">
+          <img
+            src="https://gqemcfwurdvffpwzkuhc.supabase.co/storage/v1/object/public/story-covers/Somewhere%20Between%20Dreams%20Book.png"
+            alt="Between the Pages — Somewhere between dreams"
+            className="home-hero-image"
+          />
         </div>
-      </main>
-    </div>
+
+      </section>
+
+      <section className="welcome-strip" id="about">
+        <p>NOT JUST A READING SPACE</p>
+        <span>—</span>
+        <p>A PLACE TO GET LOST IN WORDS</p>
+        <span>—</span>
+        <p>MADE FOR THE LOVE OF STORIES</p>
+      </section>
+
+      <section className="library-section" id="library">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">FIND YOUR NEXT ESCAPE</p>
+            <h2>
+              The story <em>shelf.</em>
+            </h2>
+          </div>
+
+          <p className="section-description">
+            Different worlds, different voices.
+            <br />
+            There is something here waiting for you.
+          </p>
+        </div>
+
+        {loading ? (
+          <div className="home-library-loading">
+            <span />
+          </div>
+        ) : stories.length > 0 ? (
+          <>
+            <div className="story-grid">
+              {stories.map((story, index) => (
+                <Link
+                  href={`/stories/${story.slug}`}
+                  className="story-card home-story-card"
+                  key={story.id}
+                >
+                  <div className="home-story-cover">
+                    {story.cover_image_url ? (
+                      <img
+                        src={story.cover_image_url}
+                        alt={`${story.title} book cover`}
+                      />
+                    ) : (
+                      <div className="home-story-cover-placeholder">
+                        <span>BETWEEN THE PAGES</span>
+                        <h3>{story.title}</h3>
+                        <span>AN ORIGINAL STORY</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="story-category">
+                    {String(index + 1).padStart(2, "0")} / A STORY TO DISCOVER
+                  </p>
+
+                  <h3 className="story-name">{story.title}</h3>
+
+                  <p className="story-description">
+                    {story.synopsis || "A new world is waiting to be discovered."}
+                  </p>
+
+                  <span className="home-story-read">
+                    Read story →
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            <div className="home-library-link">
+              <Link href="/explore">Explore the entire library →</Link>
+            </div>
+          </>
+        ) : (
+          <div className="home-empty-library">
+            <span className="home-empty-decoration">✧</span>
+            <p className="eyebrow">A LIBRARY IN THE MAKING</p>
+            <h3>
+              Every beautiful collection
+              <br />
+              begins with one story.
+            </h3>
+            <p>
+              New worlds are finding their way here.
+              Come back soon and discover something wonderful.
+            </p>
+            <Link href="/explore" className="home-empty-link">
+              Wander through the library →
+            </Link>
+          </div>
+        )}
+      </section>
+    </main>
   );
 }
