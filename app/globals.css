@@ -5548,3 +5548,26 @@ a {
     white-space: nowrap;
   }
 }
+
+
+/* DARK MODE - BOOK VIEW HEADING AND NAVIGATION */
+.reader-dark .reader-book-heading h2 {
+  color: #e8dfd3;
+}
+
+.reader-dark .reader-book-navigation button {
+  color: #e8dfd3;
+  border-color: #625950;
+  background: #292725;
+}
+
+.reader-dark .reader-book-navigation button:hover:not(:disabled) {
+  color: #292725;
+  background: #e8dfd3;
+  border-color: #e8dfd3;
+}
+
+.reader-dark .reader-book-navigation button:disabled {
+  color: #a99d90;
+  opacity: 0.5;
+}

@@ -10,12 +10,6 @@ export default function Footer() {
 
       <p>A home for the stories we carry.</p>
 
-      <nav className="footer-navigation">
-        <Link href="/">Home</Link>
-        <Link href="/explore">Explore</Link>
-        <Link href="/about">About</Link>
-      </nav>
-
       <span>© 2026 Between the Pages</span>
     </footer>
   );
