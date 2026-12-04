@@ -5571,3 +5571,10 @@ a {
   color: #a99d90;
   opacity: 0.5;
 }
+
+/* FIX: Reader Login button hover text */
+.header-button:hover,
+.header-button:hover a {
+  background: var(--rose);
+  color: #fff !important;
+}
